@@ -1,6 +1,8 @@
 (* Tests of the algorithmic type checker extracted from type_checker.v.
    Run with:
-     ocamlc -w -a -c type_checker.ml && ocaml type_checker.cmo typecheck_examples.ml *)
+     ocamlc -w -a -c type_checker.ml && ocaml type_checker.cmo typecheck_examples.ml
+   Compiling type_checker.v also extracts type_checker.mli; if that file is
+   present, remove it first, or compile it before type_checker.ml. *)
 open Type_checker
 
 let nil = DZero
