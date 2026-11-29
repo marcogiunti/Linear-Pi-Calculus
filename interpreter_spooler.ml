@@ -16,7 +16,7 @@
      !d<s> = (nu r)( r!s | *r?w.(d!s | r!w) )
      C_i = d?x.x!j_i                                  (i = 1, 2, 3)
 
-   The run is the one of Table 2 of the paper: each step calls
+   The run is the one presented in the paper: each step calls
    [elts g p act tau_arg s] on the result of the previous step, with the
    schedule [s] choosing the interleaving. The script exits with status 1 if
    a step does not behave as expected. *)
