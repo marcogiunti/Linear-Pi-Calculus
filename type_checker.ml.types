@@ -1,0 +1,46 @@
+val andb : bool -> bool -> bool
+val negb : bool -> bool
+val snd : 'a * 'b -> 'b
+module Nat : sig val ltb : 'a -> 'a -> bool end
+val map : ('a -> 'b) -> 'a list -> 'b list
+val forallb : ('a -> bool) -> 'a list -> bool
+val pair_eq : 'a -> 'a -> bool
+type dproc =
+    DZero
+  | DBang of int * int * int * int * dproc
+  | DPar of dproc * dproc
+  | DNu of int * int * dproc
+  | DInp of int * int * int * int * dproc
+  | DOut of int * int * int * int * dproc
+val max : ('a * int) list -> int
+type pol = Empty | Inp | Out | Io
+type mode = Lin | Un
+type piType = Chan of mode * pol * piType | Top
+type flag = Hid | Ill | Vis
+type typeEnv = (((int * int) * flag) * piType) list
+val pol_eq : pol -> pol -> bool
+val mode_eq : mode -> mode -> bool
+val type_eq : piType -> piType -> bool
+val flag_eq : flag -> flag -> bool
+val domain : (('a * 'b) * 'c) list -> 'a list
+val inB : 'a -> (('a * flag) * piType) list -> (flag * piType) * bool
+type 'a t = 'a option
+val raise : 'a option
+val tremove : piType -> piType -> piType option
+val nodupB : (('a * flag) * piType) list -> bool
+val inB0 : 'a -> 'a list -> bool
+val lookup : 'a -> (('a * 'b) * 'c) list -> ('b * 'c) option
+val upd : 'a -> 'b -> 'c -> (('a * 'b) * 'c) list -> (('a * 'b) * 'c) list
+val exhausted : piType -> bool
+val consB : ('a * piType) list -> bool
+val can_out : pol -> bool
+val can_inp : pol -> bool
+val fresh : 'a * int -> ((('a * int) * 'b) * 'c) list -> bool
+val close :
+  'a -> (('a * flag) * piType) list -> (('a * flag) * piType) list option
+val unchanged :
+  (('a * flag) * piType) list -> (('a * flag) * piType) list -> bool
+val tc :
+  (((int * int) * flag) * piType) list ->
+  dproc -> (((int * int) * flag) * piType) list option
+val typecheck : (((int * int) * flag) * piType) list -> dproc -> bool

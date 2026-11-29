@@ -81,6 +81,7 @@ CONTEXT SUMMARY
 * [type_checker.v](type_checker.v) contains an algorithmic type checker inspired by [Giunti 2013](https://doi.org/10.1016/J.JLAP.2013.05.003), which threads the type environment through the process instead of guessing environment splits, its soundness for `typeCheck` (Theorem typecheck_sound), and the code for its extraction in OCaml
 * [type_checker_complete.v](type_checker_complete.v) contains the completeness of the type checker (Theorem typecheck_complete) and the equivalence with the type system (Corollary typecheck_correct)
 * [type_checker.ml](type_checker.ml) contains the extraction of the type checker in OCaml
+* [type_checker.ml.types](type_checker.ml.types) contains the type and values of [type_checker.ml](type_checker.ml)
 * [typecheck_examples.ml](typecheck_examples.ml) contains tests of [type_checker.ml](type_checker.ml), on the printer spooler and on linear communication; run them with `ocamlc -w -a -c type_checker.ml && ocaml type_checker.cmo typecheck_examples.ml`
 * [typecheck_spooler.v](typecheck_spooler.v) proves that the printer spooler is well typed (Theorem spooler_typed) by running the type checker in Rocq
 * [pi_syntax.v](pi_syntax.v) contains the syntax of the language
