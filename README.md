@@ -33,6 +33,11 @@ The repository does not contain admissions. The Subject reduction theorem (`sr`)
 and `type_safety` relies on those two plus `proof_irrelevance`. The other entries listed by `make validate` below are not used by either theorem. Divergent defining equations of the form T = p[T]^m and P = u!v.P are ruled out
 by two theorems, `nonRecTypes` in [semantics.v](semantics.v) and `nonDivergentProcesses_lts` in [right_rules.v](right_rules.v).
 
+The interpreter is sound and complete for `lts` (`elts_sound` in [interpreter.v](interpreter.v) and `elts_complete` in [interpreter_complete.v](interpreter_complete.v)).
+The algorithmic type checker decides the type system: `typecheck_correct` in [type_checker_complete.v](type_checker_complete.v) states that,
+on an environment without duplicates, `typecheck g p = true` if and only if `typeCheck g pf p`.
+Its completeness (`typecheck_complete`) relies on no axioms, and its soundness (`typecheck_sound`) relies only on `classic`.
+
 The transition relation `lts` has left and right rules. The development is carried out on its left-only fragment `ltsL`, and [par_equiv.v](par_equiv.v) and [right_rules.v](right_rules.v) lift the results to `lts`:
 `lts_to_left` shows that every `lts` step is an `ltsL` step up to swapping parallel components, swapping preserves typing, and `lts_par_symmetric` checks that the parallel rules are closed under exchanging the two components.
 
@@ -68,10 +73,16 @@ CONTEXT SUMMARY
 * [type_safety.v](type_safety.v) contains the Type safety theorem (Theorem type_safety)
 * [par_equiv.v](par_equiv.v) relates `lts` to its left-only fragment `ltsL`
 * [interpreter.v](interpreter.v)  contains the interpreter, which fires the left and right rules according to a schedule, its soundness for `lts` (Theorem elts_sound), and the code for its extraction in OCaml
+* [interpreter_complete.v](interpreter_complete.v) contains the completeness of the interpreter for `lts` (Theorem elts_complete)
 * [interpreter.ml](interpreter.ml) contains the extraction in OCaml
 * [interpreter.ml.types](interpreter.ml.types) contains the type and values of [interpreter.ml](interpreter.ml)
 * [interpreter_examples.ml](interpreter_examples.ml) contains execution examples for [interpreter.ml](interpreter.ml); run them with `ocamlc -w -a -c interpreter.ml && ocaml interpreter.cmo interpreter_examples.ml`
 * [interpreter_spooler.ml](interpreter_spooler.ml) contains a multistep run of [interpreter.ml](interpreter.ml) on a printer spooler with three clients; run it with `ocamlc -w -a -c interpreter.ml && ocaml interpreter.cmo interpreter_spooler.ml`
+* [type_checker.v](type_checker.v) contains an algorithmic type checker inspired by [Giunti 2013](https://doi.org/10.1016/J.JLAP.2013.05.003), which threads the type environment through the process instead of guessing environment splits, its soundness for `typeCheck` (Theorem typecheck_sound), and the code for its extraction in OCaml
+* [type_checker_complete.v](type_checker_complete.v) contains the completeness of the type checker (Theorem typecheck_complete) and the equivalence with the type system (Corollary typecheck_correct)
+* [type_checker.ml](type_checker.ml) contains the extraction of the type checker in OCaml
+* [typecheck_examples.ml](typecheck_examples.ml) contains tests of [type_checker.ml](type_checker.ml), on the printer spooler and on linear communication; run them with `ocamlc -w -a -c type_checker.ml && ocaml type_checker.cmo typecheck_examples.ml`
+* [typecheck_spooler.v](typecheck_spooler.v) proves that the printer spooler is well typed (Theorem spooler_typed) by running the type checker in Rocq
 * [pi_syntax.v](pi_syntax.v) contains the syntax of the language
 * [semantics.v](semantics.v) contains the semantics of the language
 * [type_system.v](type_system.v) contains the type algebra of the language
@@ -80,3 +91,5 @@ CONTEXT SUMMARY
 * [CpdtTactics.v](CpdtTactics.v) contains tactics written by Adam Chlipala
 * [LibTactics.v](LibTactics.v) contains tactics written by Arthur Chargueraud
 * The remaining `*.v` files contain the preliminary results needed by the Subject reduction theorem (Theorem sr_left)
+
+Compiling [interpreter.v](interpreter.v) and [type_checker.v](type_checker.v) also extracts the interfaces `interpreter.mli` and `type_checker.mli`; before running the OCaml examples above, remove them, or compile them before the corresponding `.ml` file.
