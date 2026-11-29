@@ -7,14 +7,15 @@
 
      ocamlc -w -a -c interpreter.ml && ocaml interpreter.cmo interpreter_spooler.ml
 
-   The spooler S owns a private channel s, on which it receives jobs and
-   prints them on the free channel pr, and hands s to its clients over the
-   public channel d by means of a replicated output, encoded with a trigger
-   on the private channel r:
+   The spooler S owns a private channel s, on which it receives printers,
+   linear channels on which it prints the job hello, and hands s to its
+   clients over the public channel d by means of a replicated output,
+   encoded with a trigger on the private channel r. Each client keeps the
+   input end of its own linear printer p_i, and sends the output end on s:
 
-     S   = (nu s)( !d<s> | *s?x.pr!x )
+     S   = (nu s)( !d<s> | *s?x.x!hello )
      !d<s> = (nu r)( r!s | *r?w.(d!s | r!w) )
-     C_i = d?x.x!j_i                                  (i = 1, 2, 3)
+     C_i = d?x.(x!p_i | p_i?y)                        (i = 1, 2, 3)
 
    The run is the one presented in the paper: each step calls
    [elts g p act tau_arg s] on the result of the previous step, with the
@@ -26,25 +27,27 @@ open Interpreter
 (* Names *)
 let d = (6, 6)
 let s = (7, 7)
-let j1 = (10, 10)
-let j2 = (11, 11)
-let j3 = (12, 12)
-let pr = (16, 16)
+let hello = (10, 10)
+let p1 = (11, 11)
+let p2 = (12, 12)
+let p3 = (13, 13)
 let r = (17, 17)
 (* Bound names *)
 let x = (9, 1)
 let w = (8, 1)
+let y = (7, 1)
 
 let name (n : int * int) =
   if n = d then "d"
   else if n = s then "s"
-  else if n = j1 then "j1"
-  else if n = j2 then "j2"
-  else if n = j3 then "j3"
-  else if n = pr then "pr"
+  else if n = hello then "hello"
+  else if n = p1 then "p1"
+  else if n = p2 then "p2"
+  else if n = p3 then "p3"
   else if n = r then "r"
   else if n = x then "x"
   else if n = w then "w"
+  else if n = y then "y"
   else Printf.sprintf "n%d.%d" (Stdlib.fst n) (Stdlib.snd n)
 
 (* Process constructors on pairs of labels *)
@@ -135,31 +138,31 @@ let example title g p act tau_arg s expected =
 let chan m p = Chan (m, p, Top)
 
 let () =
-  (* s and r are hidden; d hands out s with the output capability only *)
-  let g = [((d, Vis), Chan (Un, Io, chan Un Out));
-           ((s, Hid), chan Un Io);
-           ((r, Hid), Chan (Un, Io, chan Un Io));
-           ((pr, Vis), chan Un Io);
-           ((j1, Vis), Top); ((j2, Vis), Top); ((j3, Vis), Top)] in
+  let printer = Chan (Lin, Out, Top) in
+  let g = [((d, Vis), Chan (Un, Io, Chan (Un, Out, printer)));
+           ((s, Hid), Chan (Un, Io, printer));
+           ((r, Hid), Chan (Un, Io, Chan (Un, Io, printer)));
+           ((hello, Vis), Top);
+           ((p1, Vis), chan Lin Io); ((p2, Vis), chan Lin Io); ((p3, Vis), chan Lin Io)] in
   let repl_out u v = nu r (out r v nil ||| bang r w (out u v nil ||| out r w nil)) in
-  let spooler = nu s (repl_out d s ||| bang s x (out pr x nil)) in
-  let client j = inp d x (out x j nil) in
-  let p0 = spooler ||| (client j1 ||| (client j2 ||| client j3)) in
+  let spooler = nu s (repl_out d s ||| bang s x (out x hello nil)) in
+  let client p = inp d x (out x p nil ||| inp p y nil) in
+  let p0 = spooler ||| (client p1 ||| (client p2 ||| client p3)) in
   let parl k = SParL k and parr k = SParR k and leaf = SLeaf in
   let coml s1 s2 = SComL (s1, s2) and comr s1 s2 = SComR (s1, s2) in
   let steps = [
-    "1. the trigger releases d!s",  tau r,  Some s,  parl (parl (coml leaf leaf));
-    "2. client 1 receives s",       tau d,  Some s,  coml (parl (parr (parl (parl leaf)))) (parl leaf);
-    "3. client 1 submits j1",       tau s,  Some j1, comr (parl leaf) (parr leaf);
-    "4. the spooler prints j1",     send pr j1, None, parl (parr (parl leaf));
-    "5. the trigger releases d!s",  tau r,  Some s,  parl (parl (parr (coml (parr leaf) leaf)));
-    "6. client 3 receives s",       tau d,  Some s,  coml (parl (parr (parr (parl (parl leaf))))) (parr (parr leaf));
-    "7. the trigger releases d!s",  tau r,  Some s,  parl (parl (parr (parr (coml (parr leaf) leaf))));
-    "8. client 2 receives s",       tau d,  Some s,  coml (parl (parr (parr (parr (parl (parl leaf)))))) (parr (parl leaf));
-    "9. client 3 submits j3",       tau s,  Some j3, comr (parr (parr leaf)) (parr (parr leaf));
-    "10. client 2 submits j2",      tau s,  Some j2, comr (parr (parl leaf)) (parr (parr (parr leaf)));
-    "11. the spooler prints j3",    send pr j3, None, parl (parr (parr (parl leaf)));
-    "12. the spooler prints j2",    send pr j2, None, parl (parr (parr (parr (parl leaf))));
+    "1. the trigger releases d!s",      tau r,  Some s,  parl (parl (coml leaf leaf));
+    "2. client 1 receives s",           tau d,  Some s,  coml (parl (parr (parl (parl leaf)))) (parl leaf);
+    "3. client 1 sends its printer p1", tau s,  Some p1, comr (parl (parl leaf)) (parr leaf);
+    "4. the spooler prints hello on p1", tau p1, Some hello, coml (parr (parl leaf)) (parl (parr leaf));
+    "5. the trigger releases d!s",      tau r,  Some s,  parl (parl (parr (coml (parr leaf) leaf)));
+    "6. client 3 receives s",           tau d,  Some s,  coml (parl (parr (parr (parl (parl leaf))))) (parr (parr leaf));
+    "7. the trigger releases d!s",      tau r,  Some s,  parl (parl (parr (parr (coml (parr leaf) leaf))));
+    "8. client 2 receives s",           tau d,  Some s,  coml (parl (parr (parr (parr (parl (parl leaf)))))) (parr (parl leaf));
+    "9. client 3 sends its printer p3", tau s,  Some p3, comr (parr (parr (parl leaf))) (parr (parr leaf));
+    "10. client 2 sends its printer p2", tau s, Some p2, comr (parr (parl (parl leaf))) (parr (parr (parr leaf)));
+    "11. the spooler prints hello on p3", tau p3, Some hello, coml (parr (parr (parl leaf))) (parr (parr (parr leaf)));
+    "12. the spooler prints hello on p2", tau p2, Some hello, coml (parr (parr (parr (parl leaf)))) (parr (parl (parr leaf)));
   ] in
   print_endline "== Printer spooler ==";
   ignore (List.fold_left (fun cur (title, act, tau_arg, sch) ->
