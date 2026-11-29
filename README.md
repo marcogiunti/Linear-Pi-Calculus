@@ -102,6 +102,6 @@ CONTEXT SUMMARY
 * [compat.v](compat.v) contains the compatibility layer for Rocq 9.2
 * [CpdtTactics.v](CpdtTactics.v) contains tactics written by Adam Chlipala
 * [LibTactics.v](LibTactics.v) contains tactics written by Arthur Chargueraud
-* The remaining `*.v` files contain the preliminary results needed by the Subject reduction theorem (Theorem sr_left)
+<!-- * The remaining `*.v` files contain the preliminary results needed by the Subject reduction theorem (Theorem sr_left) -->
 * [PORTING_ROCQ_9.2.md](PORTING_ROCQ_9.2.md) describes the port from Coq 8.8.2 to Rocq 9.2
 * [report/tech-report.pdf](report/tech-report.pdf) contains the technical report
