@@ -1160,4 +1160,4 @@ Proof.
 Qed.
 
 Set Extraction Optimize.
-Extraction "type_checker.ml" tc typecheck.
+Recursive Extraction tc typecheck.

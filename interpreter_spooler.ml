@@ -7,9 +7,6 @@
 
      ocamlc -w -a -c interpreter.ml && ocaml interpreter.cmo interpreter_spooler.ml
 
-   Compiling interpreter.v also extracts interpreter.mli; if that file is
-   present, remove it first, or compile it before interpreter.ml.
-
    The spooler S owns a private channel s, on which it receives printers,
    linear channels on which it prints the job hello, and hands s to its
    clients over the public channel d by means of a replicated output,

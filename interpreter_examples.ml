@@ -4,9 +4,6 @@
 
      ocamlc -w -a -c interpreter.ml && ocaml interpreter.cmo interpreter_examples.ml
 
-   Compiling interpreter.v also extracts interpreter.mli; if that file is
-   present, remove it first, or compile it before interpreter.ml.
-
    Each example runs one step of [elts g p act tau_arg s] and prints the
    type environment and the process before and after it. An environment
    entry [n/f: t] gives a name, its visibility flag and its type. The schedule [s] selects the redex at each

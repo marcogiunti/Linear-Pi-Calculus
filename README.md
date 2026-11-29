@@ -92,5 +92,3 @@ CONTEXT SUMMARY
 * [CpdtTactics.v](CpdtTactics.v) contains tactics written by Adam Chlipala
 * [LibTactics.v](LibTactics.v) contains tactics written by Arthur Chargueraud
 * The remaining `*.v` files contain the preliminary results needed by the Subject reduction theorem (Theorem sr_left)
-
-Compiling [interpreter.v](interpreter.v) and [type_checker.v](type_checker.v) also extracts the interfaces `interpreter.mli` and `type_checker.mli`; before running the OCaml examples above, remove them, or compile them before the corresponding `.ml` file.
