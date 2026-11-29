@@ -104,4 +104,4 @@ CONTEXT SUMMARY
 * [LibTactics.v](LibTactics.v) contains tactics written by Arthur Chargueraud
 <!-- * The remaining `*.v` files contain the preliminary results needed by the Subject reduction theorem (Theorem sr_left) -->
 * [PORTING_ROCQ_9.2.md](PORTING_ROCQ_9.2.md) describes the port from Coq 8.8.2 to Rocq 9.2
-* [report/tech-report.pdf](report/tech-report.pdf) contains the technical report
+* [report/tech-report.pdf](report/tech-report.pdf) contains the technical report with the results that appeared in [FORTE 2026](https://doi.org/10.1007/978-3-032-28187-6_7)
