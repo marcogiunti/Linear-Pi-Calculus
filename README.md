@@ -68,27 +68,40 @@ CONTEXT SUMMARY
 ```
 
 ## Structure
+
+### Language and type system
+* [pi_syntax.v](pi_syntax.v) contains the syntax of the language
+* [semantics.v](semantics.v) contains the typed labelled transition system `lts`
+* [type_system.v](type_system.v) contains the type algebra of the language
+* [type_system_rules.v](type_system_rules.v) contains the type system enforcing linearity (`typeCheck`)
+
+### Main results
 * [linear_pi.v](linear_pi.v) contains the Subject reduction theorem for the left-only fragment (Theorem sr_left)
-* [right_rules.v](right_rules.v) lifts it to the full transition relation (Theorem sr)
-* [type_safety.v](type_safety.v) contains the Type safety theorem (Theorem type_safety)
 * [par_equiv.v](par_equiv.v) relates `lts` to its left-only fragment `ltsL`
-* [interpreter.v](interpreter.v)  contains the interpreter, which fires the left and right rules according to a schedule, its soundness for `lts` (Theorem elts_sound), and the code for its extraction in OCaml
+* [right_rules.v](right_rules.v) lifts Subject reduction to the full transition relation (Theorem sr)
+* [type_safety.v](type_safety.v) contains the Type safety theorem (Theorem type_safety)
+* [barendregt.v](barendregt.v) contains the preservation of Barendregt's convention (Corollary wf_preservation)
+
+### Interpreter
+* [interpreter.v](interpreter.v) contains the interpreter, which fires the left and right rules according to a schedule, its soundness for `lts` (Theorem elts_sound), and the code for its extraction in OCaml
 * [interpreter_complete.v](interpreter_complete.v) contains the completeness of the interpreter for `lts` (Theorem elts_complete)
 * [interpreter.ml](interpreter.ml) contains the extraction in OCaml
-* [interpreter.ml.types](interpreter.ml.types) contains the type and values of [interpreter.ml](interpreter.ml)
+* [interpreter.ml.types](interpreter.ml.types) contains the types and values of [interpreter.ml](interpreter.ml)
 * [interpreter_examples.ml](interpreter_examples.ml) contains execution examples for [interpreter.ml](interpreter.ml); run them with `ocamlc -w -a -c interpreter.ml && ocaml interpreter.cmo interpreter_examples.ml`
 * [interpreter_spooler.ml](interpreter_spooler.ml) contains a multistep run of [interpreter.ml](interpreter.ml) on a printer spooler with three clients; run it with `ocamlc -w -a -c interpreter.ml && ocaml interpreter.cmo interpreter_spooler.ml`
-* [type_checker.v](type_checker.v) contains an algorithmic type checker inspired by [Giunti 2013](https://doi.org/10.1016/J.JLAP.2013.05.003), which threads the type environment through the process instead of guessing environment splits, its soundness for `typeCheck` (Theorem typecheck_sound), and the code for its extraction in OCaml
+
+### Type checker
+* [type_checker.v](type_checker.v) contains an algorithmic type checker inspired by [Giunti 2013](https://doi.org/10.1016/J.JLAP.2013.05.003), which passes to each subprocess the capabilities left unused by the previous ones instead of guessing environment splits, its soundness for `typeCheck` (Theorem typecheck_sound), and the code for its extraction in OCaml
 * [type_checker_complete.v](type_checker_complete.v) contains the completeness of the type checker (Theorem typecheck_complete) and the equivalence with the type system (Corollary typecheck_correct)
-* [type_checker.ml](type_checker.ml) contains the extraction of the type checker in OCaml
-* [type_checker.ml.types](type_checker.ml.types) contains the type and values of [type_checker.ml](type_checker.ml)
+* [type_checker.ml](type_checker.ml) contains the extraction in OCaml
+* [type_checker.ml.types](type_checker.ml.types) contains the types and values of [type_checker.ml](type_checker.ml)
 * [typecheck_examples.ml](typecheck_examples.ml) contains tests of [type_checker.ml](type_checker.ml), on the printer spooler and on linear communication; run them with `ocamlc -w -a -c type_checker.ml && ocaml type_checker.cmo typecheck_examples.ml`
 * [typecheck_spooler.v](typecheck_spooler.v) proves that the printer spooler is well typed (Theorem spooler_typed) by running the type checker in Rocq
-* [pi_syntax.v](pi_syntax.v) contains the syntax of the language
-* [semantics.v](semantics.v) contains the semantics of the language
-* [type_system.v](type_system.v) contains the type algebra of the language
-* [type_system_rules.v](type_system_rules.v) contains the type system enforcing linearity
+
+### Libraries and auxiliary files
 * [compat.v](compat.v) contains the compatibility layer for Rocq 9.2
 * [CpdtTactics.v](CpdtTactics.v) contains tactics written by Adam Chlipala
 * [LibTactics.v](LibTactics.v) contains tactics written by Arthur Chargueraud
 * The remaining `*.v` files contain the preliminary results needed by the Subject reduction theorem (Theorem sr_left)
+* [PORTING_ROCQ_9.2.md](PORTING_ROCQ_9.2.md) describes the port from Coq 8.8.2 to Rocq 9.2
+* [report/tech-report.pdf](report/tech-report.pdf) contains the technical report
