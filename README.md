@@ -71,6 +71,7 @@ CONTEXT SUMMARY
 * [interpreter.ml](interpreter.ml) contains the extraction in OCaml
 * [interpreter.ml.types](interpreter.ml.types) contains the type and values of [interpreter.ml](interpreter.ml)
 * [interpreter_examples.ml](interpreter_examples.ml) contains execution examples for [interpreter.ml](interpreter.ml); run them with `ocamlc -w -a -c interpreter.ml && ocaml interpreter.cmo interpreter_examples.ml`
+* [interpreter_spooler.ml](interpreter_spooler.ml) contains a multistep run of [interpreter.ml](interpreter.ml) on a printer spooler with three clients; run it with `ocamlc -w -a -c interpreter.ml && ocaml interpreter.cmo interpreter_spooler.ml`
 * [pi_syntax.v](pi_syntax.v) contains the syntax of the language
 * [semantics.v](semantics.v) contains the semantics of the language
 * [type_system.v](type_system.v) contains the type algebra of the language
