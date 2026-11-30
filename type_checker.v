@@ -13,7 +13,7 @@
     A process is accepted when the leftover can type the inert process,
     that is, when it holds no linear capability (cf. rule TNil and [cons]).
 
-    Main result: [typecheck_sound], every accepted process is typed by
+    Main result: [algTypeCheck_sound], every accepted process is typed by
     [typeCheck]. *)
 
 From Stdlib Require Import
@@ -171,7 +171,7 @@ Fixpoint tc (g : typeEnv) (p : dproc) : option typeEnv :=
 
 (** Top-level check: the environment is a map, and the leftover can be
     discarded. *)
-Definition typecheck (g : typeEnv) (p : dproc) : bool :=
+Definition algTypeCheck (g : typeEnv) (p : dproc) : bool :=
   nodupB g &&
   match tc g p with
   | Some g' => consB g'
@@ -1146,10 +1146,10 @@ Qed.
 
 (** ** Soundness of the checker *)
 
-Theorem typecheck_sound g p pf :
-  typecheck g p = true -> typeCheck g pf p.
+Theorem algTypeCheck_sound g p pf :
+  algTypeCheck g p = true -> typeCheck g pf p.
 Proof.
-  unfold typecheck; intro T; apply andb_true_iff in T as [NB T].
+  unfold algTypeCheck; intro T; apply andb_true_iff in T as [NB T].
   apply gen_pf in NB.
   destruct (tc g p) as [g' |] eqn:E; try discriminate.
   assert (EX : exhaustedEnv g').
@@ -1160,4 +1160,4 @@ Proof.
 Qed.
 
 Set Extraction Optimize.
-Recursive Extraction tc typecheck.
+Recursive Extraction tc algTypeCheck.

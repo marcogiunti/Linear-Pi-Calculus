@@ -43,4 +43,4 @@ val unchanged :
 val tc :
   (((int * int) * flag) * piType) list ->
   dproc -> (((int * int) * flag) * piType) list option
-val typecheck : (((int * int) * flag) * piType) list -> dproc -> bool
+val algTypeCheck : (((int * int) * flag) * piType) list -> dproc -> bool

@@ -34,9 +34,9 @@ and `type_safety` relies on those two plus `proof_irrelevance`. The other entrie
 by two theorems, `nonRecTypes` in [semantics.v](semantics.v) and `nonDivergentProcesses_lts` in [right_rules.v](right_rules.v).
 
 The interpreter is sound and complete for `lts` (`elts_sound` in [interpreter.v](interpreter.v) and `elts_complete` in [interpreter_complete.v](interpreter_complete.v)).
-The algorithmic type checker decides the type system: `typecheck_correct` in [type_checker_complete.v](type_checker_complete.v) states that,
-on an environment without duplicates, `typecheck g p = true` if and only if `typeCheck g pf p`.
-Its completeness (`typecheck_complete`) relies on no axioms, and its soundness (`typecheck_sound`) relies only on `classic`.
+The algorithmic type checker decides the type system: `algTypeCheck_correct` in [type_checker_complete.v](type_checker_complete.v) states that,
+on an environment without duplicates, `algTypeCheck g p = true` if and only if `typeCheck g pf p`.
+Its completeness (`algTypeCheck_complete`) relies on no axioms, and its soundness (`algTypeCheck_sound`) relies only on `classic`.
 
 The transition relation `lts` has left and right rules. The development is carried out on its left-only fragment `ltsL`, and [par_equiv.v](par_equiv.v) and [right_rules.v](right_rules.v) lift the results to `lts`:
 `lts_to_left` shows that every `lts` step is an `ltsL` step up to swapping parallel components, swapping preserves typing, and `lts_par_symmetric` checks that the parallel rules are closed under exchanging the two components.
@@ -91,8 +91,8 @@ CONTEXT SUMMARY
 * [interpreter_spooler.ml](interpreter_spooler.ml) contains a multistep run of [interpreter.ml](interpreter.ml) on a printer spooler with three clients; run it with `ocamlc -w -a -c interpreter.ml && ocaml interpreter.cmo interpreter_spooler.ml`
 
 ### Type checker
-* [type_checker.v](type_checker.v) contains an algorithmic type checker inspired by [Giunti 2013](https://doi.org/10.1016/J.JLAP.2013.05.003), which passes to each subprocess the capabilities left unused by the previous ones instead of guessing environment splits, its soundness for `typeCheck` (Theorem typecheck_sound), and the code for its extraction in OCaml
-* [type_checker_complete.v](type_checker_complete.v) contains the completeness of the type checker (Theorem typecheck_complete) and the equivalence with the type system (Corollary typecheck_correct)
+* [type_checker.v](type_checker.v) contains an algorithmic type checker inspired by [Giunti 2013](https://doi.org/10.1016/J.JLAP.2013.05.003), which passes to each subprocess the capabilities left unused by the previous ones instead of guessing environment splits, its soundness for `typeCheck` (Theorem algTypeCheck_sound), and the code for its extraction in OCaml
+* [type_checker_complete.v](type_checker_complete.v) contains the completeness of the type checker (Theorem algTypeCheck_complete) and the equivalence with the type system (Corollary algTypeCheck_correct)
 * [type_checker.ml](type_checker.ml) contains the extraction in OCaml
 * [type_checker.ml.types](type_checker.ml.types) contains the types and values of [type_checker.ml](type_checker.ml)
 * [typecheck_examples.ml](typecheck_examples.ml) contains tests of [type_checker.ml](type_checker.ml), on the printer spooler and on linear communication; run them with `ocamlc -w -a -c type_checker.ml && ocaml type_checker.cmo typecheck_examples.ml`

@@ -437,9 +437,9 @@ let rec tc g = function
            | _ -> None)
         | None -> None)
 
-(** val typecheck : typeEnv -> dproc -> bool **)
+(** val algTypeCheck : typeEnv -> dproc -> bool **)
 
-let typecheck g p =
+let algTypeCheck g p =
   andb (nodupB g) (match tc g p with
                    | Some g' -> consB g'
                    | None -> false)

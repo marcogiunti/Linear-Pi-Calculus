@@ -19,7 +19,7 @@ let x = (9, 1) and w = (8, 1) and y = (7, 1)
 
 let failures = ref 0
 let check title g p expected =
-  let got = typecheck g p in
+  let got = algTypeCheck g p in
   Printf.printf "%-60s %s%s\n" title (if got then "typed" else "rejected")
     (if got = expected then "" else "   <-- UNEXPECTED");
   if got <> expected then incr failures
@@ -29,11 +29,11 @@ let g = [((d, Vis), chan Un Io (chan Un Out printer));
          ((s, Hid), chan Un Io printer);
          ((r, Hid), chan Un Io (chan Un Io printer));
          ((hello, Vis), Top);
-         ((p1, Vis), chan Lin Io Top); ((p2, Vis), chan Lin Io Top); ((p3, Vis), chan Lin Io Top)]
+         ((p1, Vis), printer); ((p2, Vis), printer); ((p3, Vis), printer)]
 
 let repl_out u v = nu r (out r v nil ||| bang r w (out u v nil ||| out r w nil))
 let spooler = nu s (repl_out d s ||| bang s x (out x hello nil))
-let client p = inp d x (out x p nil ||| inp p y nil)
+let client p = inp d x (out x p nil)
 let system = spooler ||| (client p1 ||| (client p2 ||| client p3))
 
 let () =
@@ -47,12 +47,12 @@ let () =
   check "S | (C1 | C1): p1 sent twice" (only [p1]) (spooler ||| (client p1 ||| client p1)) false;
   check "spooler printing twice: *s?x.(x!hello | x!hello)" (only [p1])
     (nu s (repl_out d s ||| bang s x (out x hello nil ||| out x hello nil)) ||| client p1) false;
-  check "client keeping no input end: d?x.x!p1" (only [p1])
-    (spooler ||| inp d x (out x p1 nil)) false;
+  check "client reading on its printer: d?x.(x!p1 | p1?y)" (only [p1])
+    (spooler ||| inp d x (out x p1 nil ||| inp p1 y nil)) false;
   check "client reading on s: d?x.x?y" (only [])
     (spooler ||| inp d x (inp x y nil)) false;
-  check "replicated client: *d?x.(x!p1 | p1?y)" (only [p1])
-    (spooler ||| bang d x (out x p1 nil ||| inp p1 y nil)) false;
+  check "replicated client: *d?x.x!p1" (only [p1])
+    (spooler ||| bang d x (out x p1 nil)) false;
   check "spooler without restriction on s" (only [p1])
     (repl_out d s ||| bang s x (out x hello nil) ||| client p1) false;
 

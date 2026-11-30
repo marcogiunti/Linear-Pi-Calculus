@@ -1,8 +1,8 @@
 (** * Completeness of the algorithmic type checker
 
     Every process typed by [typeCheck] (type_system_rules.v) in an
-    environment without duplicates is accepted by [typecheck]
-    (type_checker.v).  Together with [typecheck_sound], the checker decides
+    environment without duplicates is accepted by [algTypeCheck]
+    (type_checker.v).  Together with [algTypeCheck_sound], the checker decides
     the type system. *)
 
 From Stdlib Require Import
@@ -877,8 +877,8 @@ Proof. destruct f; constructor. Qed.
 
 (** ** Completeness of the type checker *)
 
-Theorem typecheck_complete g pf p :
-  NoDup (domain g) -> typeCheck g pf p -> typecheck g p = true.
+Theorem algTypeCheck_complete g pf p :
+  NoDup (domain g) -> typeCheck g pf p -> algTypeCheck g p = true.
 Proof.
   intros ND T.
   set (R := fun n => match lookup n g with
@@ -890,7 +890,7 @@ Proof.
     destruct (lookup n g) as [[f t] |]; auto.
     exists f, t, (unitF f), (unitT t); repeat split; auto using flag_plus_unitF, tsplit_unitT. }
   destruct (tc_complete _ _ _ T g R ND S) as [G' [TG [E [SE EX]]]].
-  unfold typecheck; rewrite (pf_gen _ ND), TG; simpl.
+  unfold algTypeCheck; rewrite (pf_gen _ ND), TG; simpl.
   assert (ND' : NoDup (domain G')) by (rewrite (tc_domain _ _ _ TG); auto).
   unfold consB; apply forallb_forall; intros [[n f] t] I.
   pose proof (lookup_isMap _ _ _ _ (isMap_nodup _ ND') I) as L.
@@ -900,9 +900,9 @@ Proof.
 Qed.
 
 (** The checker decides the type system. *)
-Corollary typecheck_correct g pf p :
-  NoDup (domain g) -> (typecheck g p = true <-> typeCheck g pf p).
+Corollary algTypeCheck_correct g pf p :
+  NoDup (domain g) -> (algTypeCheck g p = true <-> typeCheck g pf p).
 Proof.
-  intro ND; split; [apply typecheck_sound | apply typecheck_complete; auto].
+  intro ND; split; [apply algTypeCheck_sound | apply algTypeCheck_complete; auto].
 Qed.
 

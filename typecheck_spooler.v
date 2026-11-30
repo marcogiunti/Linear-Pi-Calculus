@@ -21,7 +21,6 @@ Definition r := (17, 17).
 (* bound names *)
 Definition x := (9, 1).
 Definition w := (8, 1).
-Definition y := (7, 1).
 
 Definition printer := Chan lin out Top.
 
@@ -30,14 +29,14 @@ Definition env : typeEnv :=
     (s, hid, Chan un io printer);
     (r, hid, Chan un io (Chan un io printer));
     (hello, vis, Top);
-    (p1, vis, Chan lin io Top); (p2, vis, Chan lin io Top); (p3, vis, Chan lin io Top) ].
+    (p1, vis, printer); (p2, vis, printer); (p3, vis, printer) ].
 
 (** [!u<v>], encoded with a trigger on the private channel [r]. *)
 Definition repl_out u v := nu r (dPar (outp r v dZero) (bang r w (dPar (outp u v dZero) (outp r w dZero)))).
 
 Definition spooler := nu s (dPar (repl_out d s) (bang s x (outp x hello dZero))).
-Definition client p := inpp d x (dPar (outp x p dZero) (inpp p y dZero)).
+Definition client p := inpp d x (outp x p dZero).
 Definition system := dPar spooler (dPar (client p1) (dPar (client p2) (client p3))).
 
 Theorem spooler_typed pf : typeCheck env pf system.
-Proof. apply typecheck_sound. vm_compute. reflexivity. Qed.
+Proof. apply algTypeCheck_sound. vm_compute. reflexivity. Qed.
